@@ -41,4 +41,4 @@ def rename_category(
 @router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_category(category_id: int, user: CurrentUser, session: SessionDep) -> None:
     session.delete(get_owned(session, Category, category_id, user))
-    commit_or_conflict(session, "A categoria possui transações")
+    commit_or_conflict(session, "A categoria possui transações ou orçamento")

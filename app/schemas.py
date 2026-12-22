@@ -80,6 +80,27 @@ class TransactionPage(BaseModel):
     total: int
 
 
+class BudgetCreate(BaseModel):
+    category_id: int
+    amount: PositiveMoney
+
+
+class BudgetUpdate(BaseModel):
+    amount: PositiveMoney
+
+
+class BudgetOut(ORMModel):
+    id: int
+    category_id: int
+    amount: Decimal
+
+
+class BudgetStatus(BudgetOut):
+    category_name: str
+    spent: Decimal
+    remaining: Decimal
+
+
 class CategoryTotal(BaseModel):
     category_id: int
     name: str

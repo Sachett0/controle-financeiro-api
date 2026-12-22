@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_session
-from app.models import Account, Category, Transaction, User
+from app.models import Account, Budget, Category, Transaction, User
 from app.security import read_user_id
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -30,7 +30,7 @@ def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], session: Ses
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-def get_owned[T: (Account, Category, Transaction)](
+def get_owned[T: (Account, Budget, Category, Transaction)](
     session: Session, model: type[T], item_id: int, user: User
 ) -> T:
     """Busca um registro do usuário. Registro de outra pessoa também responde 404."""

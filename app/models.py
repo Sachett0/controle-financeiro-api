@@ -62,6 +62,21 @@ class Category(Base):
     )
 
 
+class Budget(Base):
+    """Limite mensal de gastos de uma categoria. Vale para todos os meses."""
+
+    __tablename__ = "budgets"
+    __table_args__ = (
+        UniqueConstraint("category_id", name="uq_budgets_category"),
+        CheckConstraint("amount > 0", name="ck_budgets_amount_positive"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"))
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+
+
 class Transaction(Base):
     """O valor é sempre positivo; a categoria define se é receita ou despesa."""
 
