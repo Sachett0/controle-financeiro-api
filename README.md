@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Sachett0/controle-financeiro-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Sachett0/controle-financeiro-api/actions/workflows/ci.yml)
 
-API REST para controle financeiro pessoal: contas, categorias, receitas, despesas, orçamentos e resumo mensal. Cada usuário só acessa os próprios dados.
+API REST para controle financeiro pessoal: contas, categorias, receitas, despesas, orçamentos, importação de extrato CSV e resumo mensal. Cada usuário só acessa os próprios dados.
 
 **Stack:** Python 3.13, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, JWT, pytest, Docker e GitHub Actions.
 
@@ -53,6 +53,7 @@ Por padrão, os testes usam SQLite em memória. No CI, usam PostgreSQL. Para usa
 | PATCH, DELETE | `/categories/{id}` | Renomeia e exclui uma categoria |
 | GET, POST | `/transactions` | Lista e cria transações |
 | GET, PUT, DELETE | `/transactions/{id}` | Consulta, altera e exclui uma transação |
+| POST | `/transactions/import` | Importa um extrato bancário em CSV |
 | GET | `/budgets?year=2026&month=1` | Compara os limites com os gastos do mês |
 | POST | `/budgets` | Define o limite mensal de uma categoria de despesa |
 | PUT, DELETE | `/budgets/{id}` | Altera e exclui um orçamento |
@@ -60,6 +61,22 @@ Por padrão, os testes usam SQLite em memória. No CI, usam PostgreSQL. Para usa
 | GET | `/health` | Verifica a API e o banco |
 
 A lista de transações aceita os filtros `start`, `end`, `account_id`, `category_id` e `kind`, com paginação por `limit` e `offset`.
+
+## Importação de extrato
+
+`POST /transactions/import` recebe um formulário com o arquivo (`file`), a conta (`account_id`) e as categorias padrão de receita e despesa (`income_category_id` e `expense_category_id`).
+
+```csv
+Data;Descrição;Valor
+05/01/2026;Salário;3.000,00
+06/01/2026;Padaria;-10,50
+```
+
+- **Sinal:** valor positivo vira receita e negativo vira despesa. Faturas de cartão, em que a compra vem positiva, não são suportadas.
+- **Formatos:** separador `;`, `,` ou tabulação, UTF-8 ou Windows-1252, datas `05/01/2026` ou `2026-01-05`.
+- **Erros:** se houver linha inválida, nada é gravado e a resposta lista as linhas com problema.
+- **Duplicatas:** reimportar o mesmo período ignora o que já entrou. O sistema usa o identificador do banco, quando existe, ou data, valor e descrição. Transações digitadas à mão não entram nessa comparação.
+- **Limites:** 1 MB e 5.000 lançamentos por arquivo.
 
 ## Decisões de projeto
 
@@ -79,6 +96,7 @@ app/
   config.py      variáveis de ambiente
   models.py      tabelas
   schemas.py     entrada e saída da API
+  statement.py   leitura do extrato CSV
   security.py    senhas e tokens
   periods.py     datas de início e fim do mês
   deps.py        sessão, usuário logado e acesso aos dados

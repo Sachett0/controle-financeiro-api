@@ -84,6 +84,7 @@ class Transaction(Base):
     __table_args__ = (
         CheckConstraint("amount > 0", name="ck_transactions_amount_positive"),
         Index("ix_transactions_user_date", "user_id", "occurred_on"),
+        Index("uq_transactions_account_import_key", "account_id", "import_key", unique=True),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -93,4 +94,6 @@ class Transaction(Base):
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     description: Mapped[str] = mapped_column(String(200))
     occurred_on: Mapped[date]
+    # Identifica o lançamento no extrato. Fica vazio no que foi digitado à mão.
+    import_key: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

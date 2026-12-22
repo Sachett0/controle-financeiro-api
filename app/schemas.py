@@ -80,6 +80,11 @@ class TransactionPage(BaseModel):
     total: int
 
 
+class ImportResult(BaseModel):
+    imported: int
+    skipped: int
+
+
 class BudgetCreate(BaseModel):
     category_id: int
     amount: PositiveMoney
