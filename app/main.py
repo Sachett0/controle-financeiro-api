@@ -2,15 +2,15 @@ from fastapi import FastAPI
 from sqlalchemy import text
 
 from app.deps import SessionDep
-from app.routers import accounts, auth, categories, reports, transactions
+from app.routers import accounts, auth, budgets, categories, reports, transactions
 
 app = FastAPI(
     title="Controle Financeiro API",
-    description="Contas, categorias, transações e resumo mensal.",
+    description="Contas, categorias, transações, orçamentos e resumo mensal.",
     version="0.1.0",
 )
 
-for module in (auth, accounts, categories, transactions, reports):
+for module in (auth, accounts, categories, transactions, budgets, reports):
     app.include_router(module.router)
 
 

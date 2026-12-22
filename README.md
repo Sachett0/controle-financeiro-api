@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Sachett0/controle-financeiro-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Sachett0/controle-financeiro-api/actions/workflows/ci.yml)
 
-API REST para controle financeiro pessoal: contas, categorias, receitas, despesas e resumo mensal. Cada usuário só acessa os próprios dados.
+API REST para controle financeiro pessoal: contas, categorias, receitas, despesas, orçamentos e resumo mensal. Cada usuário só acessa os próprios dados.
 
 **Stack:** Python 3.13, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, JWT, pytest, Docker e GitHub Actions.
 
@@ -53,6 +53,9 @@ Por padrão, os testes usam SQLite em memória. No CI, usam PostgreSQL. Para usa
 | PATCH, DELETE | `/categories/{id}` | Renomeia e exclui uma categoria |
 | GET, POST | `/transactions` | Lista e cria transações |
 | GET, PUT, DELETE | `/transactions/{id}` | Consulta, altera e exclui uma transação |
+| GET | `/budgets?year=2026&month=1` | Compara os limites com os gastos do mês |
+| POST | `/budgets` | Define o limite mensal de uma categoria de despesa |
+| PUT, DELETE | `/budgets/{id}` | Altera e exclui um orçamento |
 | GET | `/reports/monthly?year=2026&month=1` | Resumo do mês por categoria |
 | GET | `/health` | Verifica a API e o banco |
 
@@ -63,6 +66,7 @@ A lista de transações aceita os filtros `start`, `end`, `account_id`, `categor
 - **Dinheiro em `Decimal` e `NUMERIC(12, 2)`:** `float` acumula erros de arredondamento.
 - **O tipo fica na categoria:** o valor da transação é sempre positivo, e a categoria diz se é receita ou despesa. Assim, os dois nunca se contradizem.
 - **Saldo calculado, não armazenado:** ele vem do saldo inicial mais as transações, então não fica desatualizado.
+- **Um limite por categoria, válido para todos os meses:** é simples de usar, mas mudar o limite também muda a comparação dos meses passados.
 - **Regras garantidas pelo banco:** nomes duplicados e exclusão de itens em uso são barrados por constraints e viram resposta 409.
 - **Dados de outro usuário respondem 404:** a API não revela que o registro existe.
 - **Senhas com Argon2:** o login também não indica se o e-mail está cadastrado.
@@ -76,6 +80,7 @@ app/
   models.py      tabelas
   schemas.py     entrada e saída da API
   security.py    senhas e tokens
+  periods.py     datas de início e fim do mês
   deps.py        sessão, usuário logado e acesso aos dados
   routers/       endpoints
 migrations/      versões do banco

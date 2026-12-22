@@ -1,13 +1,11 @@
-from calendar import monthrange
-from datetime import date
 from decimal import Decimal
-from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter
 from sqlalchemy import func, select
 
 from app.deps import CurrentUser, SessionDep
 from app.models import Category, CategoryKind, Transaction
+from app.periods import Month, Year, month_bounds
 from app.schemas import CategoryTotal, MonthlyReport
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -17,17 +15,18 @@ router = APIRouter(prefix="/reports", tags=["reports"])
 def monthly_report(
     user: CurrentUser,
     session: SessionDep,
-    year: Annotated[int, Query(ge=1900, le=9999)],
-    month: Annotated[int, Query(ge=1, le=12)],
+    year: Year,
+    month: Month,
 ) -> MonthlyReport:
+    first_day, last_day = month_bounds(year, month)
     total = func.sum(Transaction.amount)
     rows = session.execute(
         select(Category.id, Category.name, Category.kind, total)
         .join(Transaction, Transaction.category_id == Category.id)
         .where(
             Transaction.user_id == user.id,
-            Transaction.occurred_on >= date(year, month, 1),
-            Transaction.occurred_on <= date(year, month, monthrange(year, month)[1]),
+            Transaction.occurred_on >= first_day,
+            Transaction.occurred_on <= last_day,
         )
         .group_by(Category.id, Category.name, Category.kind)
         .order_by(total.desc(), Category.name)
