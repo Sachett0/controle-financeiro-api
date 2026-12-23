@@ -4,6 +4,10 @@
 
 API REST com painel web para controle financeiro pessoal: contas, categorias, receitas, despesas, orçamentos, importação de extrato CSV e resumo mensal. Cada usuário só acessa os próprios dados.
 
+![Painel com o resumo do mês, despesas por categoria, orçamentos e transações](docs/painel.png)
+
+*Dados fictícios.*
+
 **Stack:** Python 3.13, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, JWT, pytest, Docker e GitHub Actions. O painel usa HTML, CSS e JavaScript, sem bibliotecas.
 
 ## Como rodar com Docker
